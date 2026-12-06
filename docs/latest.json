@@ -1,0 +1,39 @@
+{
+  "updatedAt": "2026-12-06T19:10:00.000Z",
+  "repo": "Emirhanbaba31/vdm-releases",
+  "desktop": {
+    "version": "2.3.0",
+    "tag": "v2.3.0",
+    "publishedAt": "2026-12-06T19:10:00Z",
+    "filename": "VDM-Setup-2.3.0.exe",
+    "url": "https://github.com/Emirhanbaba31/vdm-releases/releases/download/v2.3.0/VDM-Setup-2.3.0.exe",
+    "size": 152788663,
+    "sha256": "35a9a9e78f107c0d1aa86d4fd2feb6b330eb63f024928bfba58644ff2e48fd86",
+    "sha256Url": "https://github.com/Emirhanbaba31/vdm-releases/releases/download/v2.3.0/VDM-2.3.0-SHA256SUMS.txt",
+    "releaseUrl": "https://github.com/Emirhanbaba31/vdm-releases/releases/tag/v2.3.0"
+  },
+  "android": {
+    "version": "1.4.0",
+    "tag": "mobile-v1.4.0",
+    "publishedAt": "2026-12-06T00:22:41Z",
+    "arm64Filename": "VDM-Mobile-1.4.0-arm64-v8a.apk",
+    "arm64Url": "https://github.com/Emirhanbaba31/vdm-releases/releases/download/mobile-v1.4.0/VDM-Mobile-1.4.0-arm64-v8a.apk",
+    "arm64Size": 62883785,
+    "arm64Sha256": "e8dc77cdf00926e428ceb909350f6c74ff20673d358ef4ce91456c5a62fd8620",
+    "universalFilename": "VDM-Mobile-1.4.0-universal.apk",
+    "universalUrl": "https://github.com/Emirhanbaba31/vdm-releases/releases/download/mobile-v1.4.0/VDM-Mobile-1.4.0-universal.apk",
+    "universalSize": 223354876,
+    "sha256Url": "https://github.com/Emirhanbaba31/vdm-releases/releases/download/mobile-v1.4.0/VDM-Mobile-1.4.0-SHA256SUMS.txt",
+    "releaseUrl": "https://github.com/Emirhanbaba31/vdm-releases/releases/tag/mobile-v1.4.0"
+  },
+  "extension": {
+    "version": "2.3.0",
+    "tag": "v2.3.0",
+    "publishedAt": "2026-12-06T19:10:00Z",
+    "filename": "VDM-Extension-2.3.0.zip",
+    "url": "https://github.com/Emirhanbaba31/vdm-releases/releases/download/v2.3.0/VDM-Extension-2.3.0.zip",
+    "size": 42486,
+    "sha256": "18d22697ab0cec914bd3e14e4a9fd67d31485f68b621dd9bae05a316e5ba8322",
+    "releaseUrl": "https://github.com/Emirhanbaba31/vdm-releases/releases/tag/v2.3.0"
+  }
+}

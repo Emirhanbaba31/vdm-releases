@@ -1,0 +1,202 @@
+name: Update latest.json
+
+on:
+  release:
+    types: [published, edited, deleted]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-latest-json
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build docs/latest.json from GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          node <<'EOF'
+          const fs = require("fs");
+          const path = require("path");
+
+          const repo = process.env.REPO;
+          const token = process.env.GH_TOKEN;
+          const headers = {
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "vdm-releases-latest-updater",
+          };
+          if (token) headers["Authorization"] = `Bearer ${token}`;
+
+          function parseSemver(tag) {
+            const cleaned = String(tag || "")
+              .trim()
+              .replace(/^mobile-v/i, "")
+              .replace(/^ext-v/i, "")
+              .replace(/^v/i, "")
+              .split("-")[0];
+            const m = cleaned.match(/^(\d+)\.(\d+)\.(\d+)$/);
+            return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+          }
+
+          function isNewer(a, b) {
+            if (!b) return true;
+            for (let i = 0; i < 3; i++) {
+              if (a[i] !== b[i]) return a[i] > b[i];
+            }
+            return false;
+          }
+
+          function cleanDigest(asset) {
+            if (!asset || typeof asset.digest !== "string") return null;
+            const m = asset.digest.match(/^sha256:([0-9a-fA-F]{64})$/);
+            return m ? m[1].toLowerCase() : null;
+          }
+
+          async function fetchShaMap(shaAsset) {
+            const map = {};
+            if (!shaAsset || !shaAsset.browser_download_url) return map;
+            try {
+              const res = await fetch(shaAsset.browser_download_url, { headers });
+              if (!res.ok) return map;
+              const text = await res.text();
+              for (const rawLine of text.split(/\r?\n/)) {
+                const line = rawLine.trim();
+                const m = line.match(/^([0-9a-fA-F]{64})\s+\*?(.+?)\s*$/);
+                if (m) {
+                  const fname = m[2].trim().split("/").pop();
+                  map[fname.toLowerCase()] = m[1].toLowerCase();
+                }
+              }
+            } catch (_) {}
+            return map;
+          }
+
+          async function main() {
+            const res = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=50`, { headers });
+            if (!res.ok) {
+              throw new Error(`GitHub API error: HTTP ${res.status}`);
+            }
+            const releases = await res.json();
+
+            let bestDesktop = null;
+            let bestAndroid = null;
+            let bestExtension = null;
+
+            for (const rel of releases) {
+              if (!rel || rel.draft || rel.prerelease) continue;
+              const tag = String(rel.tag_name || "").trim();
+              const assets = Array.isArray(rel.assets) ? rel.assets : [];
+
+              if (/^mobile-v\d+\.\d+\.\d+$/i.test(tag)) {
+                const ver = parseSemver(tag);
+                const arm64 = assets.find((a) => /arm64-v8a.*\.apk$/i.test(a.name));
+                const universal = assets.find((a) => /universal.*\.apk$/i.test(a.name));
+                const shaAsset = assets.find((a) => /SHA256SUMS.*\.txt$/i.test(a.name));
+                if (ver && (arm64 || universal) && (!bestAndroid || isNewer(ver, bestAndroid.ver))) {
+                  bestAndroid = { rel, tag, ver, arm64, universal, shaAsset };
+                }
+              } else if (/^v\d+\.\d+\.\d+$/i.test(tag)) {
+                const ver = parseSemver(tag);
+                const exe = assets.find((a) => /\.exe$/i.test(a.name));
+                const shaAsset = assets.find((a) => /SHA256SUMS.*\.txt$/i.test(a.name));
+                if (ver && exe && (!bestDesktop || isNewer(ver, bestDesktop.ver))) {
+                  bestDesktop = { rel, tag, ver, exe, shaAsset };
+                }
+                const extZip = assets.find((a) => /extension.*\.zip$/i.test(a.name));
+                if (ver && extZip && (!bestExtension || isNewer(ver, bestExtension.ver))) {
+                  bestExtension = { rel, tag, ver, extZip, shaAsset };
+                }
+              }
+            }
+
+            const out = {
+              updatedAt: new Date().toISOString(),
+              repo,
+              desktop: null,
+              android: null,
+              extension: null,
+            };
+
+            if (bestDesktop) {
+              const shaMap = await fetchShaMap(bestDesktop.shaAsset);
+              const exe = bestDesktop.exe;
+              out.desktop = {
+                version: bestDesktop.ver.join("."),
+                tag: bestDesktop.tag,
+                publishedAt: bestDesktop.rel.published_at || null,
+                filename: exe.name,
+                url: exe.browser_download_url,
+                size: exe.size || 0,
+                sha256: shaMap[exe.name.toLowerCase()] || cleanDigest(exe),
+                sha256Url: bestDesktop.shaAsset ? bestDesktop.shaAsset.browser_download_url : null,
+                releaseUrl: bestDesktop.rel.html_url,
+              };
+            }
+
+            if (bestAndroid) {
+              const shaMap = await fetchShaMap(bestAndroid.shaAsset);
+              const arm64 = bestAndroid.arm64 || bestAndroid.universal;
+              const univ = bestAndroid.universal || null;
+              out.android = {
+                version: bestAndroid.ver.join("."),
+                tag: bestAndroid.tag,
+                publishedAt: bestAndroid.rel.published_at || null,
+                arm64Filename: arm64 ? arm64.name : null,
+                arm64Url: arm64 ? arm64.browser_download_url : null,
+                arm64Size: arm64 ? arm64.size || 0 : 0,
+                arm64Sha256: arm64 ? (shaMap[arm64.name.toLowerCase()] || cleanDigest(arm64)) : null,
+                universalFilename: univ ? univ.name : null,
+                universalUrl: univ ? univ.browser_download_url : null,
+                universalSize: univ ? univ.size || 0 : 0,
+                sha256Url: bestAndroid.shaAsset ? bestAndroid.shaAsset.browser_download_url : null,
+                releaseUrl: bestAndroid.rel.html_url,
+              };
+            }
+
+            if (bestExtension) {
+              const shaMap = await fetchShaMap(bestExtension.shaAsset);
+              const zip = bestExtension.extZip;
+              out.extension = {
+                version: bestExtension.ver.join("."),
+                tag: bestExtension.tag,
+                publishedAt: bestExtension.rel.published_at || null,
+                filename: zip.name,
+                url: zip.browser_download_url,
+                size: zip.size || 0,
+                sha256: shaMap[zip.name.toLowerCase()] || cleanDigest(zip),
+                releaseUrl: bestExtension.rel.html_url,
+              };
+            }
+
+            const target = path.join("docs", "latest.json");
+            fs.mkdirSync(path.dirname(target), { recursive: true });
+            fs.writeFileSync(target, JSON.stringify(out, null, 2) + "\n", "utf8");
+            console.log("Wrote docs/latest.json:", JSON.stringify(out, null, 2));
+          }
+
+          main().catch((err) => {
+            console.error(err);
+            process.exit(1);
+          });
+          EOF
+
+      - name: Commit updated docs/latest.json
+        run: |
+          if git diff --quiet docs/latest.json; then
+            echo "No changes to docs/latest.json"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/latest.json
+          git commit -m "chore: update docs/latest.json from releases"
+          git push
