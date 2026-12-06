@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T19:44:01.891Z",
+  "updatedAt": "2026-12-06T20:16:48.300Z",
   "repo": "Emirhanbaba31/vdm-releases",
   "desktop": {
     "version": "2.3.0",
@@ -13,18 +13,18 @@
     "releaseUrl": "https://github.com/Emirhanbaba31/vdm-releases/releases/tag/v2.3.0"
   },
   "android": {
-    "version": "1.5.0",
-    "tag": "mobile-v1.5.0",
-    "publishedAt": "2026-12-06T19:43:53Z",
-    "arm64Filename": "VDM-Mobile-1.5.0-arm64-v8a.apk",
-    "arm64Url": "https://github.com/Emirhanbaba31/vdm-releases/releases/download/mobile-v1.5.0/VDM-Mobile-1.5.0-arm64-v8a.apk",
-    "arm64Size": 62952235,
-    "arm64Sha256": "7940f3e6f17113f1452e874c062527731ad1135f695874a4b2ec23398f312e90",
-    "universalFilename": "VDM-Mobile-1.5.0-universal.apk",
-    "universalUrl": "https://github.com/Emirhanbaba31/vdm-releases/releases/download/mobile-v1.5.0/VDM-Mobile-1.5.0-universal.apk",
-    "universalSize": 223423326,
-    "sha256Url": "https://github.com/Emirhanbaba31/vdm-releases/releases/download/mobile-v1.5.0/VDM-Mobile-1.5.0-SHA256SUMS.txt",
-    "releaseUrl": "https://github.com/Emirhanbaba31/vdm-releases/releases/tag/mobile-v1.5.0"
+    "version": "1.6.0",
+    "tag": "mobile-v1.6.0",
+    "publishedAt": "2026-12-06T20:16:31Z",
+    "arm64Filename": "VDM-Mobile-1.6.0-arm64-v8a.apk",
+    "arm64Url": "https://github.com/Emirhanbaba31/vdm-releases/releases/download/mobile-v1.6.0/VDM-Mobile-1.6.0-arm64-v8a.apk",
+    "arm64Size": 63022333,
+    "arm64Sha256": "212973353e7d3f8b89763616772bedeb0978ac807e811093b30d5b1dbc28a406",
+    "universalFilename": "VDM-Mobile-1.6.0-universal.apk",
+    "universalUrl": "https://github.com/Emirhanbaba31/vdm-releases/releases/download/mobile-v1.6.0/VDM-Mobile-1.6.0-universal.apk",
+    "universalSize": 223493433,
+    "sha256Url": "https://github.com/Emirhanbaba31/vdm-releases/releases/download/mobile-v1.6.0/VDM-Mobile-1.6.0-SHA256SUMS.txt",
+    "releaseUrl": "https://github.com/Emirhanbaba31/vdm-releases/releases/tag/mobile-v1.6.0"
   },
   "extension": {
     "version": "2.3.0",
